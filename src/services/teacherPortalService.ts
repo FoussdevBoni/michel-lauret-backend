@@ -167,7 +167,9 @@ export const teacherPortalService = {
             ? [
                 {
                   id: String(item._id),
-                  nom: `${pupil.prenom} ${pupil.nom}`,
+                  nom: `${pupil.nom} ${pupil.prenom}`,
+                  nomFamille: pupil.nom,
+                  prenom: pupil.prenom,
                   matricule: pupil.matricule ?? '',
                   classeId: String(item.classeId),
                   anneeScolaire: item.anneeScolaire,
