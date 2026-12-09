@@ -40,6 +40,7 @@ const requestSchema = z
 
 interface ModuleDefinition<Document> {
   entity: string;
+  incrementalPages?: boolean;
   singletonKey?: 'school' | 'default';
   resolveTarget?: (
     data: Record<string, unknown>,
@@ -65,14 +66,42 @@ export function createModuleSyncService<Document>(
 ) {
   return {
     async page(query: unknown) {
-      const { after } = z
+      const { after, incremental, since, until } = z
         .object({
           after: z
             .string()
             .regex(/^[a-f0-9]{24}$/i)
             .optional(),
+          incremental: z.enum(['1']).optional(),
+          since: z.string().datetime().optional(),
+          until: z.string().datetime().optional(),
         })
         .parse(query);
+      if (definition.incrementalPages && incremental) {
+        // Une fenêtre fixe évite de perdre les modifications faites pendant la lecture.
+        const boundary = until ? new Date(until) : new Date();
+        if (boundary.getTime() > Date.now() || (since && new Date(since) > boundary))
+          throw new HttpError(400, 'Fenêtre de synchronisation invalide.');
+        const modified = {
+          $lte: boundary,
+          ...(since ? { $gte: new Date(new Date(since).getTime() - 60000) } : {}),
+        };
+        const records = await definition.model
+          .find({
+            ...(after ? { _id: { $lt: new Types.ObjectId(after) } } : {}),
+            ...(since
+              ? { updatedAt: modified }
+              : { $or: [{ updatedAt: modified }, { updatedAt: { $exists: false } }] }),
+          })
+          .sort({ _id: -1 })
+          .limit(501);
+        const items = records.slice(0, 500);
+        return {
+          items: items.map((item) => definition.serialize(item)),
+          next: records.length > 500 ? String(items[499]._id) : null,
+          until: boundary.toISOString(),
+        };
+      }
       const records = await definition.model
         .find(after ? { _id: { $gt: new Types.ObjectId(after) } } : {})
         .sort({ _id: 1 })

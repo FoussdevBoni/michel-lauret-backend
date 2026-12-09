@@ -50,4 +50,5 @@ schema.index(
 );
 schema.index({ classeId: 1, anneeScolaire: 1 });
 schema.index({ enseignantId: 1 });
+schema.index({ updatedAt: 1, _id: -1 });
 export const Note = model<INote>('Note', schema);

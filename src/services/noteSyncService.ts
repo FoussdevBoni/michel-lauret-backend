@@ -10,6 +10,7 @@ const inputSchema = noteInputSchema.extend({ closed: z.boolean() });
 
 export const noteSyncService = createModuleSyncService({
   entity: 'note',
+  incrementalPages: true,
   model: Note,
   serialize: serializeNote,
   async save(input, id, version) {
