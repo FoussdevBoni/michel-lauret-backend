@@ -37,7 +37,7 @@
   },
   "scripts": {
     "admin:create": "tsx scripts/createAdmin.ts",
-    "test": "tsx --test tests/moduleRoutes.test.ts tests/uploadService.test.ts tests/firestoreExport.test.ts tests/firestoreAudit.test.ts tests/firestoreRestSource.test.ts tests/firestoreIdentityPlan.test.ts tests/legacyPassword.test.ts",
+    "test": "tsx --test tests/teacherControl.test.ts tests/moduleRoutes.test.ts tests/uploadService.test.ts tests/firestoreExport.test.ts tests/firestoreAudit.test.ts tests/firestoreRestSource.test.ts tests/firestoreIdentityPlan.test.ts tests/legacyPassword.test.ts",
     "test:integration": "tsx --test tests/mongoIntegration.test.ts",
     "test:media:live": "tsx --test tests/mediaLive.test.ts",
     "dev": "tsx watch src/server.ts",

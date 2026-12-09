@@ -1,6 +1,8 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { HttpError } from '../utils/HttpError';
+import { TeacherControlSession } from '../models/TeacherControlSession';
+import { Enseignant } from '../models/Teacher';
 
 export async function requireActiveUser(token: string) {
   const secret = process.env.JWT_SECRET;
@@ -38,11 +40,65 @@ export async function requireActiveUser(token: string) {
     throw new HttpError(401, 'Compte indisponible.');
   }
 
+  let actingAs:
+    | { sessionId: string; administratorId: string; teacherId: string }
+    | undefined;
+  if (
+    payload.actingAdministratorId !== undefined ||
+    payload.teacherControlId !== undefined
+  ) {
+    if (
+      user.role !== 'teacher' ||
+      typeof payload.actingAdministratorId !== 'string' ||
+      typeof payload.teacherControlId !== 'string' ||
+      !/^[a-f0-9]{24}$/i.test(payload.actingAdministratorId) ||
+      !/^[a-f0-9]{24}$/i.test(payload.teacherControlId)
+    )
+      throw new HttpError(401, 'Accès enseignant invalide.');
+    const control = await TeacherControlSession.findOne({
+      _id: payload.teacherControlId,
+      administratorId: payload.actingAdministratorId,
+      userId: String(user._id),
+      endedAt: null,
+      expiresAt: { $gt: new Date() },
+    });
+    const administrator = await User.findById(payload.actingAdministratorId).select(
+      'role status isVerified',
+    );
+    if (
+      !control ||
+      !administrator ||
+      administrator.role !== 'admin' ||
+      administrator.status !== 'active' ||
+      !administrator.isVerified
+    )
+      throw new HttpError(401, 'La prise de contrôle a pris fin.');
+    const teacher = await Enseignant.findOne({
+      _id: control.teacherId,
+      userId: String(user._id),
+      isDeleted: false,
+    });
+    if (
+      !teacher ||
+      (await Enseignant.countDocuments({
+        userId: String(user._id),
+        isDeleted: false,
+      })) !== 1
+    )
+      throw new HttpError(401, 'Le rattachement de cet accès a changé.');
+    actingAs = {
+      sessionId: String(control._id),
+      administratorId: String(administrator._id),
+      teacherId: control.teacherId,
+    };
+  }
+
   return {
     id: String(user._id),
     username: user.username,
     email: user.email ?? '',
     role: user.role,
+    ...(actingAs ? { actingAs } : {}),
   };
 }
 

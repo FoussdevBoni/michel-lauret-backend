@@ -7,6 +7,8 @@ import {
   changePassword,
 } from '../controllers/authController';
 import { authenticatedMiddleware } from '../middlewares/authenticatedMiddleware';
+import { administratorMiddleware } from '../middlewares/administratorMiddleware';
+import { closeTeacherControl } from '../controllers/teacherControlController';
 const router = Router();
 router.post(
   '/login',
@@ -20,6 +22,7 @@ router.post(
   login,
 );
 router.get('/me', authenticatedMiddleware, me);
+router.delete('/teacher-control/:id', administratorMiddleware, closeTeacherControl);
 router.put(
   '/password',
   authenticatedMiddleware,

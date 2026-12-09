@@ -53,6 +53,16 @@ test('authentification : identité et autorisation hors connexion exigent une se
     );
 });
 
+test('la prise de contrôle et sa fermeture restent réservées aux administrateurs', () => {
+  assert.ok(routes(teacherRoutes).includes('POST /:id/control-session'));
+  assert.equal(stack(teacherRoutes)[0].handle, administratorMiddleware);
+  assert.equal(
+    stack(authRoutes).find((layer) => layer.route?.path === '/teacher-control/:id')?.route
+      ?.stack[0].handle,
+    administratorMiddleware,
+  );
+});
+
 const modules = [
   {
     name: 'bulletins',
