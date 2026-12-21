@@ -1,4 +1,5 @@
 import { withTransaction } from '../lib/withTransaction';
+import { z } from 'zod';
 import mongoose, { isValidObjectId } from 'mongoose';
 import { Evaluation } from '../models/Evaluation';
 import { Periode } from '../models/Periode';
@@ -93,6 +94,7 @@ async function save(input: unknown, id?: string) {
       );
     const values = {
       ...data,
+      isActive: data.isActive ?? existing?.isActive ?? true,
       obligatoire: data.obligatoire ?? existing?.obligatoire ?? true,
       niveauScolaireId: niveauScolaireId ?? null,
       periodeId: data.periodeId ?? null,
@@ -109,6 +111,28 @@ async function save(input: unknown, id?: string) {
   });
 }
 export const evaluationService = {
+  async setActive(id: string, input: unknown) {
+    const data = z
+      .object({ isActive: z.boolean(), version: z.number().int().nonnegative() })
+      .strict()
+      .parse(input);
+    const current = await evaluationService.getById(id);
+    return save(
+      {
+        nom: current.nom,
+        abreviation: current.abreviation,
+        type: current.type,
+        coefficient: current.coefficient,
+        obligatoire: current.obligatoire,
+        periodeId: current.periodeId,
+        niveauScolaireId: current.niveauScolaireId,
+        isActive: data.isActive,
+        version: data.version,
+      },
+      id,
+    );
+  },
+
   ...evaluationQueryService,
   create: (input: unknown) => save(input),
   update: (id: string, input: unknown) => save(input, id),

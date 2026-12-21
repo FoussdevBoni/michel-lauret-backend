@@ -1,3 +1,4 @@
+import { setEvaluationActive } from '../controllers/evaluationController';
 import { Router } from 'express';
 import { administratorMiddleware } from '../middlewares/administratorMiddleware';
 import { evaluationSyncController } from '../controllers/evaluationSyncController';
@@ -27,6 +28,7 @@ router.get(
 router.get('/:id', getEvaluation);
 router.post('/batch', createManyEvaluations);
 router.post('/', createEvaluation);
+router.patch('/:id/active', setEvaluationActive);
 router.put('/:id', updateEvaluation);
 router.delete('/batch', deleteManyEvaluations);
 router.delete('/:id', deleteEvaluation);

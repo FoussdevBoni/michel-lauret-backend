@@ -96,10 +96,12 @@ export const teacherPortalService = {
       });
       const periods = await Periode.find({
         isDeleted: false,
+        isActive: { $ne: false },
         $or: [{ niveauScolaireId: null }, { niveauScolaireId: { $in: schoolIds } }],
       }).sort({ ordre: 1 });
       const evaluations = await Evaluation.find({
         isDeleted: false,
+        isActive: { $ne: false },
         $and: [
           { $or: [{ niveauScolaireId: null }, { niveauScolaireId: { $in: schoolIds } }] },
           {

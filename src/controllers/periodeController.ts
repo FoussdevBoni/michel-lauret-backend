@@ -63,3 +63,11 @@ export const deleteManyPeriodes: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
+
+export const setPeriodeActive: RequestHandler = async (req, res, next) => {
+  try {
+    res.json(await periodeService.setActive(req.params.id, req.body));
+  } catch (error) {
+    next(error);
+  }
+};

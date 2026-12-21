@@ -225,3 +225,10 @@ test('images : routes privées et contrôle administrateur avant lecture des fic
     assert.ok(registered.includes(endpoint), `${endpoint} absent`);
   assert.equal(stack(mediaRoutes)[0].handle, administratorMiddleware);
 });
+
+test('évaluations et périodes : activation réservée à l’administration', () => {
+  assert.ok(routes(evaluationRoutes).includes('PATCH /:id/active'));
+  assert.ok(routes(periodeRoutes).includes('PATCH /:id/active'));
+  assert.equal(stack(evaluationRoutes)[0].handle, administratorMiddleware);
+  assert.equal(stack(periodeRoutes)[0].handle, administratorMiddleware);
+});

@@ -79,3 +79,11 @@ export const deleteManyEvaluations: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
+
+export const setEvaluationActive: RequestHandler = async (req, res, next) => {
+  try {
+    res.json(await evaluationService.setActive(req.params.id, req.body));
+  } catch (error) {
+    next(error);
+  }
+};

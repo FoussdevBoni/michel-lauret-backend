@@ -2,6 +2,7 @@ import { z } from 'zod';
 export const evaluationTypes = ['composition', 'devoir', 'interrogation'] as const;
 export const evaluationInputSchema = z
   .object({
+    isActive: z.boolean().optional(),
     nom: z.string().trim().min(1, 'Le nom est obligatoire.').max(100),
     abreviation: z.string().trim().toUpperCase().max(20).default(''),
     type: z.enum(evaluationTypes),
@@ -47,11 +48,17 @@ export interface EvaluationFilters {
   recherche?: string;
 }
 export function evaluationAppliesTo(
-  evaluation: { periodeId?: string | null; niveauScolaireId?: string | null },
+  evaluation: {
+    periodeId?: string | null;
+    niveauScolaireId?: string | null;
+    isActive?: boolean;
+  },
   periodeId: string,
   niveauScolaireId: string,
+  includeInactive = false,
 ) {
   return (
+    (includeInactive || evaluation.isActive !== false) &&
     (!evaluation.periodeId || evaluation.periodeId === periodeId) &&
     (!evaluation.niveauScolaireId || evaluation.niveauScolaireId === niveauScolaireId)
   );

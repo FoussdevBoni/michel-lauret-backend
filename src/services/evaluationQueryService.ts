@@ -9,6 +9,7 @@ import { HttpError } from '../utils/HttpError';
 export function serializeEvaluation(record: IEvaluation) {
   return {
     id: String(record._id),
+    isActive: record.isActive !== false,
     nom: record.nom,
     abreviation: record.abreviation ?? '',
     type: record.type,
@@ -87,9 +88,16 @@ export const evaluationQueryService = {
           409,
           'La période et la matière appartiennent à des niveaux incompatibles.',
         );
-      records = records.filter((record) =>
-        evaluationAppliesTo(record, filters.periodeId!, String(matiere.niveauScolaireId)),
-      );
+      records =
+        periode.isActive === false
+          ? []
+          : records.filter((record) =>
+              evaluationAppliesTo(
+                record,
+                filters.periodeId!,
+                String(matiere.niveauScolaireId),
+              ),
+            );
     } else if (filters.periodeId) {
       records = records.filter((record) =>
         filters.periodeId === 'none'

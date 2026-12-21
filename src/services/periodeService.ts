@@ -15,6 +15,7 @@ import { deletionService } from './deletionService';
 export function serializePeriode(record: IPeriode) {
   return {
     id: String(record._id),
+    isActive: record.isActive !== false,
     nom: record.nom,
     ordre: record.ordre,
     coefficient: record.coefficient,
@@ -94,7 +95,12 @@ async function save(input: unknown, id?: string) {
     if (duplicate)
       throw new HttpError(409, 'Une période possède déjà cet ordre pour ce niveau.');
     if (existing) {
-      existing.set({ ...data, dateDebut: data.dateDebut, dateFin: data.dateFin });
+      existing.set({
+        ...data,
+        isActive: data.isActive ?? existing.isActive ?? true,
+        dateDebut: data.dateDebut,
+        dateFin: data.dateFin,
+      });
       existing.increment();
       return serializePeriode(await existing.save({ session }));
     }
@@ -106,6 +112,27 @@ async function save(input: unknown, id?: string) {
   });
 }
 export const periodeService = {
+  async setActive(id: string, input: unknown) {
+    const data = z
+      .object({ isActive: z.boolean(), version: z.number().int().nonnegative() })
+      .strict()
+      .parse(input);
+    const current = await periodeService.getById(id);
+    return save(
+      {
+        nom: current.nom,
+        ordre: current.ordre,
+        coefficient: current.coefficient,
+        niveauScolaireId: current.niveauScolaireId,
+        dateDebut: current.dateDebut,
+        dateFin: current.dateFin,
+        isActive: data.isActive,
+        version: data.version,
+      },
+      id,
+    );
+  },
+
   async list(input: unknown = {}) {
     const filters = z
       .object({

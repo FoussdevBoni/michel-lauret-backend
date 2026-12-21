@@ -42,6 +42,8 @@ export async function requireNoteContext(input: NoteInput, session: ClientSessio
   );
   if (!classe || !matiere || !periode || !evaluation)
     throw new HttpError(409, 'Référence pédagogique indisponible.');
+  if (periode.isActive === false || evaluation.isActive === false)
+    throw new HttpError(409, 'Cette période ou cette évaluation est désactivée.');
   const parent = await NiveauScolaire.findOne({
     _id: classe.niveauScolaireId,
     isDeleted: false,

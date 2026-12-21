@@ -1,5 +1,6 @@
 import { Schema, model, type Document, type Types } from 'mongoose';
 export interface IEvaluation extends Document {
+  isActive?: boolean;
   nom: string;
   nomNormalise: string;
   abreviation: string;
@@ -17,6 +18,7 @@ export interface IEvaluation extends Document {
 }
 const schema = new Schema<IEvaluation>(
   {
+    isActive: { type: Boolean, default: true },
     nom: { type: String, required: true, trim: true, maxlength: 100 },
     nomNormalise: { type: String, required: true },
     abreviation: {

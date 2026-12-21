@@ -47,6 +47,7 @@ async function context(input: unknown, session: ClientSession) {
   if (
     !classe ||
     !period ||
+    period.isActive === false ||
     !matchesSchoolYear(period, inscription.anneeScolaire) ||
     (period.niveauScolaireId &&
       String(period.niveauScolaireId) !== String(classe.niveauScolaireId))
@@ -195,7 +196,10 @@ export const bulletinService = {
             { $inc: { referenceRevision: 1 } },
             { session },
           );
-        const evaluations = await Evaluation.find({ isDeleted: false }).session(session);
+        const evaluations = await Evaluation.find({
+          isDeleted: false,
+          isActive: { $ne: false },
+        }).session(session);
         const applicable = evaluations.filter((evaluation) =>
           evaluationAppliesTo(
             {

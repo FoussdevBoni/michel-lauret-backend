@@ -9,6 +9,7 @@ const dateSchema = z
   }, 'Date invalide.');
 const fields = z
   .object({
+    isActive: z.boolean().optional(),
     nom: z.string().trim().min(1, 'Le nom est obligatoire.').max(100),
     ordre: z.number().int().min(1).max(20),
     coefficient: z.number().finite().positive().max(10),

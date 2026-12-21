@@ -10,6 +10,7 @@ interface CalculationInput {
     abreviation: string;
     type: EvaluationType;
     obligatoire?: boolean;
+    isActive?: boolean;
   }[];
   notes: {
     matiereId: string;
@@ -37,7 +38,7 @@ export function appreciation(value: number) {
 }
 export function calculateBulletin(input: CalculationInput) {
   const expected = input.evaluations.filter(
-    (evaluation) => input.config[evaluation.type].actif,
+    (evaluation) => evaluation.isActive !== false && input.config[evaluation.type].actif,
   );
   const notesManquantes: Bulletin['notesManquantes'] = [];
   const lines: BulletinLine[] = input.matieres.map((matiere) => {
@@ -208,6 +209,7 @@ export function deriveBulletinResults<T extends Bulletin>(
     dateDebut?: string;
     dateFin?: string;
     isDeleted?: boolean;
+    isActive?: boolean;
   }[],
   inscriptions: {
     id: string;
@@ -224,6 +226,7 @@ export function deriveBulletinResults<T extends Bulletin>(
   const valid = records.filter(
     (record) =>
       !record.isDeleted &&
+      periods.find((period) => period.id === record.periodeId)?.isActive !== false &&
       !record.needsRecalculation &&
       record.status === 'complet' &&
       record.resultatFinal,
@@ -266,6 +269,7 @@ export function deriveBulletinResults<T extends Bulletin>(
         .filter(
           (period) =>
             !period.isDeleted &&
+            period.isActive !== false &&
             (!period.niveauScolaireId || period.niveauScolaireId === level) &&
             year &&
             matchesYear(period, year),

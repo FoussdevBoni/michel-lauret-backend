@@ -44,6 +44,7 @@ export const inscriptionSchoolLifeService = {
         );
         if (
           !periode ||
+          periode.isActive === false ||
           !matchesSchoolYear(periode, record.anneeScolaire) ||
           (periode.niveauScolaireId &&
             String(periode.niveauScolaireId) !== String(classe.niveauScolaireId))

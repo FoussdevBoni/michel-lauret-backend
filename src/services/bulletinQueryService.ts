@@ -72,7 +72,7 @@ export const bulletinQueryService = {
       Student.find(),
       Periode.find(),
       Matiere.find({ isDeleted: false }),
-      Evaluation.find({ isDeleted: false }),
+      Evaluation.find({ isDeleted: false, isActive: { $ne: false } }),
       Note.find({ isDeleted: false }),
     ]);
     const decorated = deriveBulletinResults(
@@ -134,6 +134,7 @@ export const bulletinQueryService = {
         dateDebut: item.dateDebut,
         dateFin: item.dateFin,
         isDeleted: item.isDeleted,
+        isActive: item.isActive,
       })),
       inscriptions.map((item) => ({
         id: String(item._id),

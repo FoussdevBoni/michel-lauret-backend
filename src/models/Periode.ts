@@ -1,5 +1,6 @@
 import mongoose, { Schema, type Document, type Types } from 'mongoose';
 export interface IPeriode extends Document {
+  isActive?: boolean;
   nom: string;
   ordre: number;
   coefficient: number;
@@ -15,6 +16,7 @@ export interface IPeriode extends Document {
 }
 const schema = new Schema<IPeriode>(
   {
+    isActive: { type: Boolean, default: true },
     nom: { type: String, required: true, trim: true },
     ordre: { type: Number, required: true, min: 1, max: 20 },
     coefficient: {
